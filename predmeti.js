@@ -7,7 +7,7 @@ const PRED_INFO={
  pig:{n:'🏛️ Politika i gospodarstvo',izb:1}
 };
 /* što je od sadržaja trenutno gotovo */
-const PRED_READY={'eng:A':1,'eng:B':0,'mat:A':0,'mat:B':1,'hj':1,'psi':1,'pig':0};
+const PRED_READY={'eng:A':1,'eng:B':1,'mat:A':1,'mat:B':1,'hj':1,'psi':1,'pig':1};
 function predSel(){ return S.pred||null; }
 function predHas(subj,lv){
   const p=predSel(); if(!p) return true;
@@ -20,14 +20,14 @@ function skMeta(id){
   if(id.startsWith('hrv')) return ['hj',null];
   if(id.startsWith('psi')) return ['psi',null];
   if(id.startsWith('pig')) return ['pig',null];
-  if(id==='eng'||id.startsWith('eng_p')) return ['eng','A'];
+  if(id==='eng'||id.startsWith('eng_p')||id.startsWith('enga')) return ['eng','A'];
   if(id.startsWith('engb')) return ['eng','B'];
-  if(id==='mat'||id.startsWith('mat_p')) return ['mat','B'];
+  if(id==='mat'||id.startsWith('mat_p')||/^mat\d/.test(id)) return ['mat','B'];
   if(id.startsWith('mata')) return ['mat','A'];
   return [null,null];
 }
 const _ALL_SK=window.SKRIPTE, _ALL_LE=window.LEKCIJE;
-function _vis(id){ const [s,l]=skMeta(id); return s===null||predHas(s,l); }
+function _vis(id){ const [s,l]=skMeta(id); if(s===null) return true; if(s==='mat'&&l==='B'&&predSel()&&predSel().mat==='A') return true; return predHas(s,l); }
 function withFilter(fn){ return function(app){
   window.SKRIPTE=_ALL_SK.filter(x=>_vis(x.id)); window.LEKCIJE=_ALL_LE.filter(x=>_vis(x.id));
   try{ fn(app); } finally { window.SKRIPTE=_ALL_SK; window.LEKCIJE=_ALL_LE; } }; }
