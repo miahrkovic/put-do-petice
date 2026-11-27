@@ -18,6 +18,10 @@ function predHas(subj,lv){
 function predReady(subj,lv){ const k=lv?subj+':'+lv:subj; return !!PRED_READY[k]; }
 function skMeta(id){
   if(id.startsWith('hrv')) return ['hj',null];
+  if(id==='mata_dop') return ['mat','A'];
+  if(id==='mat_dop') return ['mat','B'];
+  if(id==='engb_4') return ['eng','B'];
+  if(id==='enga_dop') return ['eng','A'];
   if(id.startsWith('psi')) return ['psi',null];
   if(id.startsWith('pig')) return ['pig',null];
   if(id==='eng'||id.startsWith('eng_p')||id.startsWith('enga')) return ['eng','A'];
@@ -28,6 +32,7 @@ function skMeta(id){
 }
 const _ALL_SK=window.SKRIPTE, _ALL_LE=window.LEKCIJE;
 function _vis(id){ const [s,l]=skMeta(id); if(s===null) return true; if(s==='mat'&&l==='B'&&predSel()&&predSel().mat==='A') return true; return predHas(s,l); }
+window.predVis=_vis;
 function withFilter(fn){ return function(app){
   window.SKRIPTE=_ALL_SK.filter(x=>_vis(x.id)); window.LEKCIJE=_ALL_LE.filter(x=>_vis(x.id));
   try{ fn(app); } finally { window.SKRIPTE=_ALL_SK; window.LEKCIJE=_ALL_LE; } }; }
