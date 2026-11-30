@@ -141,7 +141,7 @@ VIEWS.plan=function(app){
 VIEWS.psi_home=function(app){
   app.innerHTML=`<div class="card hero"><h2>🧠 Psihologija</h2><div class="muted">Izborni ispit · 90 min bez stanke · 44 zadatka · 54 boda</div>
    <div class="rank">Cilj: 90 % = najmanje 49 od 54 bodova</div></div>
-  <div class="card small"><b>Kako izgleda ispit</b> (prema katalogu 2024./25., provjeri katalog za 2026./27.):
+  <div class="card small"><b>Kako izgleda ispit</b> (prema katalogu 2026./27.):
    <ul><li>27 zadataka višestrukog izbora = 27 bodova</li><li>12 kratkih odgovora = 12 bodova</li><li>5 zadataka produženog odgovora = 15 bodova (do 3 boda po zadatku)</li></ul>
    Za 90 % smiješ izgubiti najviše 5 bodova, pa su <b>produženi odgovori najvažniji dio vježbe</b>. Pribor: plava ili crna kemijska olovka.</div>
   <div class="sec-h">Gradivo i kvizovi po područjima</div>
