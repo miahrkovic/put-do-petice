@@ -12,7 +12,12 @@ window.lesAns=function(i,j,score){
 };
 /* tamni način */
 const css=document.createElement('style');
-css.textContent='html.dark{--bg:#14161d;--card:#1f2330;--ink:#ece9e2;--muted:#a3a6b5;--line:#33384a;--soft:#262b3a;--soft2:#1b1f2b}html.dark textarea,html.dark input,html.dark select{background:#1b1f2b;color:#ece9e2}';
+css.textContent='html.dark{--bg:#14161d;--card:#1f2330;--ink:#f1eee8;--muted:#b3b6c4;--line:#3a4056;--soft:#2a2f40;--soft2:#222737;--brand:#c75a70;--brand2:#f0b43c;--ok:#4cc79a;--bad:#ef6b76}'+
+'html.dark .subj,html.dark .opt,html.dark .flash,html.dark .step .n,html.dark .ab,html.dark textarea,html.dark input,html.dark select{background:var(--card);color:var(--ink)}'+
+'html.dark .subj.on,html.dark .btn,html.dark .top .pts{background:var(--brand);color:#fff}html.dark .btn.sec{background:var(--soft);color:var(--ink)}'+
+'html.dark .card.warn,html.dark .today,html.dark .task,html.dark table.plan tr.cur{background:#3a3220;color:var(--ink);border-color:#6b5a2c}html.dark .task b{color:#f0b43c}'+
+'html.dark .opt.right{background:#173d30}html.dark .opt.wrong{background:#442027}html.dark .toast{background:#f1eee8;color:#14161d}html.dark .ab.sel{background:var(--brand);color:#fff}'+
+'html.dark h1,html.dark h2,html.dark h3,html.dark .sec-h{color:var(--ink)}html.dark .hero{background:linear-gradient(135deg,#7b2d3b,#a3485a)}html.dark a{color:#f0b43c}';
 document.head.appendChild(css);
 function applyDark(){ let d=false; try{d=localStorage.getItem('mp_dark')==='1';}catch(e){} document.documentElement.classList.toggle('dark',d); }
 applyDark();
