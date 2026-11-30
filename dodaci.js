@@ -77,3 +77,15 @@ subjTabs=function(){ const n=Object.keys(S.lw||{}).length;
 /* offline */
 try{ if('serviceWorker' in navigator && location.protocol.indexOf('http')===0) navigator.serviceWorker.register('sw.js'); }catch(e){}
 })();
+/* ===== Formule na jednom mjestu (iz skripti za matematiku) ===== */
+(function(){
+VIEWS.formule=function(app){
+  const SK=window.SKRIPTE||[]; const lvl=(S.pred&&S.pred.mat)||'B';
+  const base=SK.find(s=>s.id==='mat');
+  const ext=lvl==='A'?['mata_1','mata_2','mata_3'].map(id=>SK.find(s=>s.id===id)).filter(Boolean):[];
+  const sec=(s)=>(s.c||[]).filter(x=>!/^(Uvod|Izvori|Mješoviti)/.test(x.t)).map(x=>`<details class="card"><summary><b>${esc(x.t)}</b></summary>${x.h}</details>`).join('');
+  app.innerHTML=`${subjTabs()}<div class="card"><h3>📐 Formule: Matematika ${lvl}</h3><p class="note">Sve formule iz skripti na jednom mjestu. Razinu mijenjaš u ⚙️ Predmeti. Na maturi provjeri u ispitnom katalogu (ncvvo.hr) što je dopušteno kao pomoć.</p></div>${base?sec(base):''}${ext.length?`<div class="card"><h3>Dodatno za A razinu</h3></div>${ext.map(s=>`<p class="note" style="margin:8px 4px 0"><b>${esc(s.t)}</b></p>${sec(s)}`).join('')}`:''}`;
+};
+const _s=subjTabs;
+subjTabs=function(){ return _s().replace(/<span class="subj" onclick="DD_dark\(\)">/,`<span class="subj" onclick="go('formule')">📐 Formule</span><span class="subj" onclick="DD_dark()">`); };
+})();
