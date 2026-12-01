@@ -28,6 +28,7 @@ function skMeta(id){
   if(id.startsWith('engb')) return ['eng','B'];
   if(id==='mat'||id.startsWith('mat_p')||/^mat\d/.test(id)) return ['mat','B'];
   if(id.startsWith('mata')) return ['mat','A'];
+  const mi=id.match(/^(bio|kem|fiz|pov|geo|soc|fil|log|inf|liu|glu|vje|eti)/); if(mi) return [mi[1],null];
   return [null,null];
 }
 const _ALL_SK=window.SKRIPTE, _ALL_LE=window.LEKCIJE;

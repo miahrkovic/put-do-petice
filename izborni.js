@@ -50,7 +50,7 @@ const I={
 const ORDER=['kem','soc','fiz','liu','fil','log','bio','pov','inf','geo','glu','vje','eti'];
 window.IZB=I; window.IZB_ORDER=ORDER;
 /* registracija u izbornik predmeta i u stranicu „Ispit 2027.” */
-ORDER.forEach(k=>{ PRED_INFO[k]={n:I[k].em+' '+I[k].n,izb:1}; });
+ORDER.forEach(k=>{ PRED_INFO[k]={n:I[k].em+' '+I[k].n,izb:1}; SKR_SUBJ[k]=I[k].em+' '+I[k].n; LES_SUBJ[k]=I[k].em+' '+I[k].n; if(window.SKRIPTE&&SKRIPTE.some(x=>x.s===k)) PRED_READY[k]=1; });
 if(window.EXAM_X){ ORDER.forEach(k=>{ const x=I[k]; EXAM_X[k]={n:x.em+' '+x.n,d:dt(x.iso,x.t),iso:x.iso,h:x.h,g:scale(x.max,x.p2)}; });
   EXAM_X.pig.h='<p><b>90 min</b> bez stanke · <b>50 zadataka</b> · <b>53 boda</b></p><ul><li>25 zadataka višestrukog izbora = 25 b</li><li>22 zadatka kratkog odgovora = 22 b</li><li>3 zadatka produženog odgovora = 6 b</li></ul><p>Područja: politička pismenost 16 zad. (17 b, 32 %), ekonomska pismenost 15 zad. (16 b, 30 %), civilno društvo 19 zad. (20 b, 38 %). Pribor: samo kemijska olovka.</p>'; }
 /* odabir predmeta: svi izborni */
@@ -77,7 +77,7 @@ VIEWS.izb_home=function(app){
   S.chk=S.chk||{}; let tot=0,done=0; x.T.forEach((a,i)=>a[1].forEach((_,j)=>{ tot++; if(S.chk[k+':'+i+':'+j]) done++; }));
   const lijevo=Math.max(0,Math.ceil((new Date(x.iso+'T09:00:00')-new Date())/86400000));
   app.innerHTML=`${subjTabs()}<div class="card hero"><h2>${x.em} ${x.n}</h2><div class="muted">${dt(x.iso,x.t)} · još ${lijevo} dana</div><div class="rank">Najviše ${x.max} bodova</div></div>
-  <div class="card warn"><b>Skripta i lekcije za ovaj predmet su u izradi.</b><p class="small" style="margin:6px 0 0">Do tada imaš službeni popis gradiva iz kataloga za provjeru znanja i sve podatke o ispitu. Za učenje koristi udžbenik i stare ispite na ncvvo.hr.</p></div>
+  ${PRED_READY[k]?`<div class="card"><h3>Uči</h3><div class="row"><button class="btn small" onclick="S.subj='${k}';save();go('skripte')">📚 Skripta</button> <button class="btn small" onclick="S.subj='${k}';save();go('lekcije')">🎓 Lekcije i kvizovi</button></div><p class="note">Skripta se dopunjuje dio po dio prema katalogu.</p></div>`:`<div class="card warn"><b>Skripta i lekcije za ovaj predmet su u izradi.</b><p class="small" style="margin:6px 0 0">Do tada imaš službeni popis gradiva iz kataloga i sve podatke o ispitu.</p></div>`}
   <div class="card"><h3>Kako izgleda ispit</h3>${x.h}<p><b>Ljestvica ocjena</b></p>${scale(x.max,x.p2)}<p class="note">Prema katalogu NCVVO-a za 2026./2027. i odluci o mjerilima ocjenjivanja.</p></div>
   <div class="card"><h3>Gradivo iz kataloga</h3><p class="note">Označi što već znaš. ${done} / ${tot}</p><div class="bar"><div style="width:${tot?Math.round(done/tot*100):0}%"></div></div>
    ${x.T.map((a,i)=>`<p style="margin:12px 0 4px"><b>${esc(a[0])}</b></p>${a[1].length?a[1].map((t,j)=>`<label style="display:flex;gap:10px;align-items:flex-start;margin:6px 0;cursor:pointer"><input type="checkbox" style="width:20px;height:20px;flex:0 0 20px" ${S.chk[k+':'+i+':'+j]?'checked':''} onchange="IZB_chk('${k}',${i},${j},this.checked)"><span>${esc(t)}</span></label>`).join(''):'<p class="note">Detaljan popis ishoda je u katalogu na ncvvo.hr.</p>'}`).join('')}${x.note?`<p class="note">${esc(x.note)}</p>`:''}</div>`;
