@@ -59,5 +59,5 @@ window.ES_save=function(){
   award('E:'+S.esej.length,2,'za provjeru teksta'); toast('Spremljeno'); go('esej');
 };
 const _st=subjTabs;
-subjTabs=function(){ return _st().replace(/<\/div>\s*$/,`<span class="subj" onclick="go('mplan')">🎯 Do mature</span><span class="subj" onclick="go('esej')">✍️ Esej</span></div>`); };
+subjTabs=function(){ return _st().replace(/<\/div>\s*$/,`<span class="subj" onclick="go('dm_plan')">📅 Plan</span><span class="subj" onclick="go('esej')">✍️ Esej</span></div>`); };
 })();

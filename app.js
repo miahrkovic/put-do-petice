@@ -146,7 +146,7 @@ const fmtD=ds=>{const d=pParse(ds);return ['ned','pon','uto','sri','čet','pet',
 
 /* ---------- predmeti ---------- */
 function subjTabs(){ const t=[['hj','📘 Hrvatski'],['mat','📐 Matematika'],['eng','🇬🇧 Engleski']]; const p=points(),r=rank(p);
-  return `<div class="subjects">${t.map(([k,l])=>`<span class="subj ${ (S.subj||'hj')===k?'on':''}" onclick="S.subj='${k}';save();go('home')">${l}</span>`).join('')}<span class="subj" onclick="go('calc')">🎓 Upis</span><span class="subj" onclick="go('plan')">🗓️ Plan</span></div>`; }
+  return `<div class="subjects">${t.map(([k,l])=>`<span class="subj ${ (S.subj||'hj')===k?'on':''}" onclick="S.subj='${k}';save();go('home')">${l}</span>`).join('')}</div>`; }
 const SUBJ_NAME={hj:'Hrvatski',mat:'Matematika',eng:'Engleski'};
 function subjSessions(subj){
   if(subj==='hj') return hjSessions();

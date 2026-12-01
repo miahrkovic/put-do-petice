@@ -121,7 +121,7 @@ const PSI_LINKS=[
 /* ---- tabovi: dodaj Psihologiju i Ciljeve ---- */
 function subjTabs(){
   const t=[['hj','📘 Hrvatski'],['mat','📐 Matematika'],['eng','🇬🇧 Engleski'],['psi','🧠 Psihologija']];
-  return `<div class="subjects">${t.map(([k,l])=>`<span class="subj ${(S.subj||'hj')===k?'on':''}" onclick="S.subj='${k}';save();go('home')">${l}</span>`).join('')}<span class="subj" onclick="go('ciljevi')">🎯 Ciljevi</span><span class="subj" onclick="go('calc')">🎓 Upis</span><span class="subj" onclick="go('plan')">🗓️ Plan</span></div>`;
+  return `<div class="subjects">${t.map(([k,l])=>`<span class="subj ${(S.subj||'hj')===k?'on':''}" onclick="S.subj='${k}';save();go('home')">${l}</span>`).join('')}<span class="subj" onclick="go('ciljevi')">🎯 Ciljevi</span></div>`;
 }
 const _homeOrig=VIEWS.home;
 VIEWS.home=function(app){
