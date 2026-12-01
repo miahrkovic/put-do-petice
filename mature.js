@@ -22,11 +22,16 @@ function bar(){ return `<div id="dmT" style="position:sticky;top:0;z-index:5;bac
 VIEWS.mature=function(app){ stopT();
   const by={}; D.DM.forEach(d=>{(by[d.k]=by[d.k]||[]).push(d);});
   const row=(d)=>{ const r=st()[d.id]; return `<div class="it" onclick="dmOpen('${d.id}')"><div class="em">📄</div><div><b>${esc(d.n)}</b><small>Prava matura 2025./2026., 1. rok · ${d.min} min${r?` · najbolje ${r.best}%`:''}</small></div></div>`; };
-  const pro=D.PROBNE.filter(p=>mine({s:p.s==='hrv'?'hj':p.s,lv:p.lv||null})).map(p=>{const r=st()[p.id]; return `<div class="it" onclick="dmProbna('${p.id}')"><div class="em">⭐</div><div><b>${esc(p.t)}</b><small>${zad(p.items.filter(x=>x.q).length)} · ${p.min} min${r?` · najbolje ${r.best}%`:''}</small></div></div>`;}).join('');
+  const dg=S.dmDiag||{};
+  const pro=D.PROBNE.filter(p=>mine({s:p.s==='hrv'?'hj':p.s,lv:p.lv||null})).map(p=>{const r=st()[p.id], g=st()[p.id+'_gen'], d=dg[p.id]; const nm=p.t.replace('Probna matura: ','').replace(/ \(.*\)$/,'');
+    return `<div class="card" style="margin:8px 0"><h3 style="margin:0 0 6px">${esc(nm)}</h3>
+    <button class="btn sec full" style="text-align:left;margin:4px 0" onclick="dmDiag('${p.id}')">🧭 Ulazni test (prije učenja)<br><small>${d?`Zadnji put: ${d.pct}% · ${esc(d.date)}`:'Oko 25 pitanja iz svih tema: vidi što već znaš, a što trebaš učiti'}</small></button>
+    <button class="btn sec full" style="text-align:left;margin:4px 0" onclick="dmProbna('${p.id}')">⭐ Probna po ponavljanjima<br><small>${zad(p.items.filter(x=>x.q).length)} · ${p.min} min${r?` · najbolje ${r.best}%`:''}</small></button>
+    <button class="btn sec full" style="text-align:left;margin:4px 0" onclick="dmGen('${p.id}')">🔀 Nova probna (svaki put druga)<br><small>Nasumična pitanja sa starih matura i iz lekcija${g?` · najbolje ${g.best}%`:''}</small></button></div>`;}).join('');
   const pon=Object.keys(D.PON).filter(k=>mine(PONS[k])).map(k=>`<div class="it" onclick="dmPon('${k}')"><div class="em">🔁</div><div><b>Što se ponavlja: ${esc(PONS[k].n)}</b><small>Tablica tema sa starih matura i koliko su se puta pojavile</small></div></div>`).join('');
   const my=D.DM.filter(mine), other=D.DM.filter(d=>!mine(d));
   app.innerHTML=`${subjTabs()}<div class="card" style="background:none;border:0;padding:4px 2px 0"><h2>📝 Mature i probne mature</h2><p class="muted" style="margin:0 0 6px">Prave mature s NCVVO-a s listom za odgovore, mjerenjem vremena i bodovanjem te probne mature složene prema pitanjima koja se ponavljaju.</p></div>
-  ${pro||pon?`<h3 style="margin:10px 4px 4px">⭐ Probne mature po ponavljanjima</h3><div class="hub">${pro}${pon}</div>`:''}
+  ${pro||pon?`<h3 style="margin:10px 4px 4px">⭐ Ulazni testovi i probne mature</h3>${pro}<div class="hub">${pon}</div>`:''}
   <h3 style="margin:14px 4px 4px">📄 Tvoji predmeti: prave mature</h3><div class="hub">${my.map(row).join('')||'<p class="note">Nema odabranih predmeta.</p>'}</div>
   ${other.length?`<details class="card mt"><summary><b>Ostali predmeti (${other.length})</b></summary><div class="hub">${other.map(row).join('')}</div></details>`:''}
   <p class="note mt">Ispitni materijali: NCVVO (ncvvo.hr), smiju se koristiti besplatno za pripremu za maturu.</p>`;
@@ -59,6 +64,24 @@ window.dmSubmit=function(){ const d=DMC.d; stopT();
   <button class="btn full" onclick="go('mature')">Natrag na mature</button>`;
 };
 
+
+function lesSubj(p){ return p.s==='hrv'?'hj':p.s; }
+function shuf(a){ for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];} return a; }
+function bank(p){ const out=[]; let ctx=null;
+  p.items.forEach(x=>{ if(x.blok){ ctx=x; return; } if(!x.q||x.self) return; if(ctx&&ctx.txt) return;
+    const pre=(ctx&&/^Zadatak/.test(ctx.blok)&&ctx.uputa)?ctx.uputa+'\n':''; out.push(Object.assign({},x,{q:pre+x.q,src:'mat'})); });
+  const ls=lesSubj(p); (window.LEKCIJE||[]).forEach(L=>{ if(L.s!==ls) return; if(window.predVis&&!window.predVis(L.id)) return;
+    (L.quiz||[]).forEach(z=>out.push({q:z.q,o:z.o,a:z.a,e:z.e||'',tag:L.t,rep:'iz lekcije: '+L.t,src:'les'})); });
+  return out; }
+function mix(x){ if(!x.o||x.o.some(o=>/^[A-P] /.test(o))) return x; const idx=shuf(x.o.map((_,i)=>i)); return Object.assign({},x,{o:idx.map(i=>x.o[i]),a:idx.indexOf(x.a)}); }
+function build(p,list,title,opis,min,id){ const items=[{blok:title,uputa:opis}]; list.forEach((x,i)=>items.push(Object.assign(mix(x),{n:String(i+1)}))); return {id,s:p.s,lv:p.lv,t:title,opis,min,items}; }
+window.dmGen=function(id){ const p=D.PROBNE.find(x=>x.id===id); const b=bank(p); const fromM=shuf(b.filter(x=>x.src==='mat')), fromL=shuf(b.filter(x=>x.src==='les'));
+  const N=Math.min(40,b.length), nm=Math.min(fromM.length,Math.round(N*0.6)); const list=shuf(fromM.slice(0,nm).concat(fromL.slice(0,N-nm)));
+  DMC={p:build(p,list,'🔀 Nova probna: '+p.t.replace('Probna matura: ',''),'Nasumično složena od pitanja sa starih matura i iz lekcija. Svaki put kad je otvoriš dobit ćeš drugačiji test.',Math.round(p.min*N/Math.max(1,p.items.filter(x=>x.q).length)),p.id+'_gen'),ans:{}}; go('dm_probna'); };
+window.dmDiag=function(id){ const p=D.PROBNE.find(x=>x.id===id); const b=bank(p); const byTag={}; shuf(b.filter(x=>x.src==='mat')).forEach(x=>{ (byTag[x.tag]=byTag[x.tag]||[]).push(x); });
+  let list=Object.values(byTag).map(a=>a[0]); list=shuf(list).slice(0,25);
+  if(list.length<25){ const lt={}; shuf(b.filter(x=>x.src==='les')).forEach(x=>{ if(list.length<25&&!lt[x.tag]){lt[x.tag]=1; list.push(x);} }); }
+  DMC={p:build(p,shuf(list),'🧭 Ulazni test: '+p.t.replace('Probna matura: ','').replace(/ \(.*\)$/,''),'Rješavaj bez učenja i bez gledanja u skripte. Ne brini za rezultat, test samo pokazuje što već znaš i što trebaš učiti. Ako ne znaš odgovor, ostavi pitanje prazno.',Math.max(15,list.length),p.id+'_diag'),ans:{},diag:p.id}; go('dm_probna'); };
 /* --- probna matura s pitanjima (inline) --- */
 window.dmProbna=function(id){ const p=D.PROBNE.find(x=>x.id===id); DMC={p,ans:{}}; go('dm_probna'); };
 VIEWS.dm_probna=function(app){ if(!DMC||!DMC.p){go('mature');return;} const p=DMC.p; let qi=0;
@@ -73,8 +96,18 @@ window.dmPSubmit=function(){ const p=DMC.p; stopT(); const qs=p.items.filter(x=>
   DMC.ok=ok; DMC.nq=qs.length; const pct=Math.round(ok/qs.length*100); const r=st()[p.id]||{n:0,best:0}; r.n++; r.best=Math.max(r.best,pct); r.last=pct; st()[p.id]=r; save();
   try{ award('PR:'+p.id+':'+r.n,3,'za probnu maturu'); }catch(e){}
   const tags={}; res.filter(z=>!z.good).forEach(z=>{tags[z.x.tag]=(tags[z.x.tag]||0)+1;});
+  let diagHtml='';
+  if(DMC.diag){ const per={}; res.forEach(z=>{ const t=z.x.tag||'ostalo'; per[t]=per[t]||{ok:0,n:0}; per[t].n++; if(z.good) per[t].ok++; });
+    const weak=Object.keys(per).filter(t=>per[t].ok<per[t].n), strong=Object.keys(per).filter(t=>per[t].ok===per[t].n);
+    S.dmDiag=S.dmDiag||{}; S.dmDiag[DMC.diag]={pct,date:new Date().toLocaleDateString('hr-HR'),weak}; save();
+    const best=(st()[DMC.diag]||{}).best;
+    diagHtml=`<div class="card" style="border-left:5px solid #e0b04a"><h3>🧭 Tvoje predznanje: ${pct}%</h3><p>${pct>=80?'Odlično! Gradivo već dobro znaš, pa prijeđi na probne mature i ponavljanje.':pct>=50?'Dobra podloga. Usredotoči se na teme s popisa ispod.':'Kreni od osnova. Uči redom teme s popisa ispod, a nakon toga riješi probnu maturu.'}</p>
+    ${weak.length?`<p><b>📌 Ovo trebaš naučiti (${weak.length}):</b></p><ul>${weak.map(t=>`<li>${esc(t)}</li>`).join('')}</ul>`:''}
+    ${strong.length?`<p><b>✅ Ovo već znaš:</b> ${strong.map(esc).join(', ')}</p>`:''}
+    <p class="note">Plan: 1) prođi lekcije i skripte za teme s popisa, 2) riješi „Probnu po ponavljanjima”, 3) za kraj riješi pravu maturu 2026. Ulazni test možeš ponoviti kasnije i usporediti rezultat.${best!=null?` Najbolji rezultat na probnoj maturi: ${best}%.`:''}</p>
+    <button class="btn" onclick="go('lekcije')">📚 Idi na lekcije</button> <button class="btn sec" onclick="go('skripte')">📖 Skripte</button></div>`; }
   const sz=p.saz, es=p.esej;
-  document.getElementById('app').innerHTML=`<div class="card"><h3>📊 Rezultat</h3><p style="font-size:1.6rem;font-weight:900" id="dmTot">${ok} / ${qs.length+DMC.selfMax} · ${Math.round(ok/(qs.length+DMC.selfMax)*100)}%</p>${DMC.selfMax?'<p class="note">Zadatke produženoga odgovora boduj sama ispod (usporedi s modelom), a ukupni rezultat će se osvježiti.</p>':''}${Object.keys(tags).length?`<p><b>Ponovi:</b> ${Object.keys(tags).map(esc).join(', ')}</p>`:'<p>Sve točno! 🎉</p>'}</div>
+  document.getElementById('app').innerHTML=`<div class="card"><h3>📊 Rezultat</h3><p style="font-size:1.6rem;font-weight:900" id="dmTot">${ok} / ${qs.length+DMC.selfMax} · ${Math.round(ok/(qs.length+DMC.selfMax)*100)}%</p>${DMC.selfMax?'<p class="note">Zadatke produženoga odgovora boduj sama ispod (usporedi s modelom), a ukupni rezultat će se osvježiti.</p>':''}${Object.keys(tags).length?`<p><b>Ponovi:</b> ${Object.keys(tags).map(esc).join(', ')}</p>`:'<p>Sve točno! 🎉</p>'}</div>${diagHtml}
   ${res.map(z=>`<div class="card" style="border-left:5px solid ${z.good?'#2e9d5b':'#c0392b'}"><p style="font-weight:700;white-space:pre-wrap">${esc(z.x.n)}. ${u(z.x.q)}</p><p>${z.good?'✅':'❌'} Tvoj odgovor: ${(isNum(z.x)||z.x.kw)?esc(z.a||'–'):(z.a==null?'–':(z.x.o[z.a].match(/^[A-P] /)?'':LT[z.a]+'. ')+u(z.x.o[z.a]))}${z.good?'':`<br>Točno: <b>${z.x.kw?esc(z.x.ans):isNum(z.x)?esc(String(z.x.num).replace('.',','))+' '+esc(z.x.unit||''):(z.x.o[z.x.a].match(/^[A-P] /)?'':LT[z.x.a]+'. ')+u(z.x.o[z.x.a])}</b>`}</p><p class="note">${esc(z.x.e)}</p><p class="muted" style="font-size:.8rem">🔁 ${esc(z.x.rep)}</p></div>`).join('')}
   ${sq.map(x=>`<div class="card" style="border-left:5px solid #e0b04a"><p style="font-weight:700;white-space:pre-wrap">${esc(x.n)}. ${u(x.q)}</p><p><b>Tvoj odgovor:</b><br>${esc(DMC.ans[x.n]||'–')}</p><p><b>Model odgovora:</b> ${esc(x.model)}</p><p>Koliko bodova daješ sebi? ${Array.from({length:x.self+1},(_,i)=>`<button class="btn sec small" id="sp${x.n}_${i}" onclick="dmSP('${x.n}',${i},${x.self})">${i}</button>`).join(' ')}</p><p class="muted" style="font-size:.8rem">🔁 ${esc(x.rep)}</p></div>`).join('')}
   ${sz?`<div class="card"><h3>✍️ ${esc(sz.naslov)}</h3><p class="note">Napiši sažetak polaznoga teksta (80 min).</p><div style="white-space:pre-wrap;line-height:1.55;background:rgba(0,0,0,.03);padding:10px;border-radius:10px">${esc(sz.txt)}</div><p><b>Smjernice: sažmite tekst svojim riječima</b></p><ul>${sz.smj.map(s=>`<li>${esc(s)}</li>`).join('')}</ul><textarea id="dmSaz" rows="10" style="width:100%" oninput="document.getElementById('dmWc').textContent=(this.value.trim().split(/\\s+/).filter(Boolean).length)+' riječi (treba 200 – 250)'"></textarea><p id="dmWc" class="note">0 riječi (treba 200 – 250)</p><details><summary><b>Što sažetak mora sadržavati (model)</b></summary><p>${esc(sz.model)}</p></details></div>`:''}
