@@ -156,9 +156,10 @@ function matTopic(id){ return MAT_TOPICS.find(t=>t.id===id); }
 /* ---------- prikaz ---------- */
 VIEWS.mat_home=function(app){
   const areas=[...new Set(MAT_TOPICS.map(t=>t.area))];
-  app.innerHTML=`<div class="card hero"><h2>📐 Matematika (B)</h2><div class="muted">35 zadataka · 40 bodova · 150 minuta · znanstveni kalkulator, ravnalo, knjižica s formulama</div></div>
+  const A=(S.pred&&S.pred.mat)==='A';
+  app.innerHTML=`<div class="card hero"><h2>📐 Matematika (${A?'A':'B'})</h2><div class="muted">${A?'180 minuta · znanstveni kalkulator, ravnalo, knjižica s formulama':'35 zadataka · 40 bodova · 150 minuta · znanstveni kalkulator, ravnalo, knjižica s formulama'}</div></div>
   ${subjTodayCard('mat')}
-  <div class="grid">${tile({em:"🖨️",title:"Probna matura za ispis",sub:"20 višestrukih + 15 kratkih odgovora, list za odgovore, ključ"},"go('mat_probna')")}
+  <div class="grid">${A?'':tile({em:"🖨️",title:"Dodatna probna za ispis",sub:"Nova svaki put: 20 višestrukih + 15 kratkih odgovora"},"go('mat_probna')")}
    ${tile({em:"🎯",title:"Miješani trening",sub:"10 zadataka iz svih područja"},"go('mat_mix')")}
    ${tile({em:"📋",title:"Formule",sub:"Sve na jednom mjestu"},"go('mat_formule')")}
    ${AIT(tile({em:"📷",title:"Provjeri moj postupak",sub:"Slikaj rješenje, Claude nađe grešku"},"go('mat_foto')"))}</div>

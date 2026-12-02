@@ -46,6 +46,16 @@ const ENG_PHRASES=`<h3>Poruka / e-mail (80–100 riječi)</h3><p>Na B razini pi�
 <tr><td>Kraj</td><td>Hope to hear from you soon. · Write back soon! · See you on Saturday! · Love, / Best wishes, / Regards,</td></tr></table>
 <div class="box"><b>Pravila:</b> 1) odgovori na sve 3 točke, 2) 80–100 riječi, 3) pozdrav na početku i kraju, 4) kratke, točne rečenice, 5) bez kratica u formalnoj poruci (u neformalnoj su u redu: I'm, don't).</div>`;
 const ENG_INFO=`<p>Ispit na B razini ima tri dijela: <b>Čitanje</b> (30 zadataka u 6 skupina: povezivanje, višestruki izbor s 3 ponuđena odgovora, dopunjavanje), <b>Pisanje</b> (poruka od 80–100 riječi s tri zadane točke) i <b>Slušanje</b> (4 skupine zadataka na kratkim svakodnevnim tekstovima). Čitanje i pisanje traju zajedno 75 minuta, a slušanje 30 minuta.</p>`;
+const ENG_INFO_A=`<p>Ispit na A razini (viša, B2) traje <b>180 minuta</b> i ima tri dijela: <b>Čitanje</b> (70 min, 5 zadataka, 40 pitanja: povezivanje, višestruki izbor A – D, tekst s prazninama za rečenice, cloze A – D i cloze s ponuđenim riječima), <b>Slušanje</b> (oko 35 min, 4 zadatka) i <b>Pisanje</b> (75 min, esej od 200 do 250 riječi: obje strane i tvoje mišljenje). Čitanje nosi 40, slušanje 25, a pisanje 20 bodova; svaki dio vrijedi trećinu rezultata.</p>`;
+function engLv(){ return (S.pred&&S.pred.eng)==='A'?'A':'B'; }
+const ENG_TASKS_A=[
+ "Some people think that teenagers should have a part-time job while still at school, while others believe school should be their only responsibility. Discuss both views and give your own opinion.",
+ "Some people believe that students should be allowed to use mobile phones in class, while others think phones should be banned in schools. Discuss both views and give your own opinion.",
+ "Some people think that it is better to study in your own country, while others believe that studying abroad offers more opportunities. Discuss both views and give your own opinion.",
+ "Some people argue that social media brings people closer together, while others think it makes people lonelier. Discuss both views and give your own opinion.",
+ "Some people believe that tourism brings more benefits than problems to a local community, while others disagree. Discuss both views and give your own opinion.",
+ "Some people think that famous athletes and celebrities should be role models for young people, while others believe this is not their responsibility. Discuss both views and give your own opinion."
+];
 const ENG_UNITS=[
  {t:"Gramatika: vremena (present, past)",go:["eng_gram"],keys:["X:enggram"]},{t:"Čitanje: tekst i 5 pitanja",go:["eng_read"],keys:["X:engread"]},{t:"Pisanje: fraze za poruku + prva poruka",go:["eng_write"],keys:["X:engwrite"]},
  {t:"Slušanje: kratki razgovori",go:["eng_listen"],keys:["X:englisten"]},{t:"Gramatika: kondicionali, pasiv",go:["eng_gram"],keys:["X:enggram"]},{t:"Čitanje: povezivanje i dopunjavanje",go:["eng_read"],keys:["X:engread"]},
@@ -56,13 +66,15 @@ const ENG_UNITS=[
 
 /* ---- views ---- */
 VIEWS.eng_home=function(app){
-  app.innerHTML=`<div class="card hero"><h2>🇬🇧 Engleski (B)</h2><div class="muted">Čitanje i pisanje 75 min · Slušanje 30 min</div></div>${subjTodayCard('eng')}
-  <div class="card small">${ENG_INFO}</div>
+  const A=engLv()==='A';
+  app.innerHTML=`<div class="card hero"><h2>🇬🇧 Engleski (${A?'A':'B'})</h2><div class="muted">${A?'Čitanje 70 min · Slušanje oko 35 min · Pisanje 75 min':'Čitanje i pisanje 75 min · Slušanje 30 min'}</div></div>${subjTodayCard('eng')}
+  <div class="card small">${A?ENG_INFO_A:ENG_INFO}</div>
+  <div class="sec-h">Dodatna vježba (Claude složi nove zadatke)</div>
   <div class="grid">
-   ${AIT(tile({em:"🖨️",title:"Probna matura za ispis",sub:"Čitanje 30 zadataka, pisanje, slušanje, list za odgovore"},"go('eng_probna')"))}
-   ${AIT(tile({em:"📖",title:"Reading",sub:"Tekst + 5 zadataka"},"go('eng_read')"))}
+   ${A?'':AIT(tile({em:"🖨️",title:"Dodatna probna za ispis",sub:"Nova svaki put, u obliku B mature"},"go('eng_probna')"))}
+   ${AIT(tile({em:"📖",title:"Reading",sub:A?"Tekst razine B2 + 5 zadataka":"Tekst + 5 zadataka"},"go('eng_read')"))}
    ${AIT(tile({em:"🎧",title:"Listening",sub:"Slušaj dvaput, odgovori"},"go('eng_listen')"))}
-   ${AIT(tile({em:"✉️",title:"Writing",sub:"Poruka 80–100 riječi, Claude ocijeni"},"go('eng_write')"))}
+   ${AIT(tile({em:"✉️",title:"Writing",sub:A?"Esej 200–250 riječi, Claude ocijeni":"Poruka 80–100 riječi, Claude ocijeni"},"go('eng_write')"))}
    ${tile({em:"🧱",title:"Grammar",sub:"10 pitanja"},"go('eng_gram')")}
    ${tile({em:"💬",title:"Fraze za poruku",sub:"Početak, točke, kraj"},"go('eng_phr')")}</div>`;
 };
@@ -74,7 +86,7 @@ VIEWS.eng_read=function(app){
    <button class="btn full ${c?'sec':''} mt" onclick="newEngRead()">${c?'🔄 New text':'Give me a text'}</button><div id="fb"></div></div>`;
 };
 window.newEngRead=async function(){ const fb=document.getElementById('fb'); fb.innerHTML=`<p><span class="spin"></span>Claude is writing…</p>`;
-  try{ S.engRead=await aiJSON(`Write an ORIGINAL English reading text for the Croatian state matura, English BASIC level (B, about A2/B1): an informational or narrative text of 220-320 words on an everyday topic (travel, school, sports, technology, people, environment). Then 5 multiple-choice questions with 3 options (A-C), like the real exam (main idea, details, inference, vocabulary in context). Return ONLY JSON: {"title":"","text":"paragraphs separated by \\n\\n","questions":[{"q":"","o":["","",""],"a":0-2,"e":"short explanation in Croatian"}]}`); save(); render(); }catch(e){fb.innerHTML=aiErr(e);} };
+  try{ S.engRead=await aiJSON(`Write an ORIGINAL English reading text for the Croatian state matura, ${engLv()==='A'?'English HIGHER level (A, B2): an article or opinion text of 450-550 words on a topic of general interest (society, science, education, work, culture, environment). Then 5 multiple-choice questions with 4 options (A-D)':'English BASIC level (B, about A2/B1): an informational or narrative text of 220-320 words on an everyday topic (travel, school, sports, technology, people, environment). Then 5 multiple-choice questions with 3 options (A-C)'}, like the real exam (main idea, details, inference, vocabulary in context). Return ONLY JSON: {"title":"","text":"paragraphs separated by \\n\\n","questions":[{"q":"","o":["","",""],"a":0,"e":"short explanation in Croatian"}]} (one option per answer choice; a is the index of the correct option)`); save(); render(); }catch(e){fb.innerHTML=aiErr(e);} };
 /* listening: speechSynthesis */
 function speak(text,onend){ try{ const ss=window.speechSynthesis; if(!ss){toast('Tvoj preglednik ne podržava čitanje naglas.');return;} ss.cancel();
   const lines=text.split(/\n+/).filter(Boolean); const voices=ss.getVoices(); const en=voices.filter(v=>/^en(-|_)/i.test(v.lang)); let i=0;
@@ -90,7 +102,7 @@ VIEWS.eng_listen=function(app){
    <button class="btn full ${c?'sec':''} mt" onclick="newEngListen()">${c?'🔄 New recording':'Give me a recording'}</button><div id="fb"></div></div>`;
 };
 window.newEngListen=async function(){ const fb=document.getElementById('fb'); fb.innerHTML=`<p><span class="spin"></span>Claude is preparing…</p>`;
-  try{ S.engListen=await aiJSON(`Write an ORIGINAL short listening script for the Croatian state matura, English basic level (A2/B1): either a conversation between two people (lines start with "A:" and "B:") or an announcement/message/short story, 150-230 words, everyday topic. Then 5 questions: multiple choice with 3 options (A-C) or true/false (options ["True","False"]). Return ONLY JSON: {"script":"lines separated by \\n","questions":[{"q":"","o":["",""...],"a":0,"e":"short explanation in Croatian"}]}`); save(); render(); }catch(e){fb.innerHTML=aiErr(e);} };
+  try{ S.engListen=await aiJSON(`Write an ORIGINAL short listening script for the Croatian state matura, ${engLv()==='A'?'English higher level (A, B2): an interview or discussion between two people (lines start with "A:" and "B:") or a talk, 300-400 words, topic of general interest.':'English basic level (A2/B1): either a conversation between two people (lines start with "A:" and "B:") or an announcement/message/short story, 150-230 words, everyday topic.'} Then 5 questions: multiple choice with 3 options (A-C) or true/false (options ["True","False"]). Return ONLY JSON: {"script":"lines separated by \\n","questions":[{"q":"","o":["",""...],"a":0,"e":"short explanation in Croatian"}]}`); save(); render(); }catch(e){fb.innerHTML=aiErr(e);} };
 const ENG_TASKS=[
  "Your English friend Alex wants to visit Croatia next summer. Write a message to Alex. Tell Alex: when is the best time to come, what you can do together, what Alex should bring.",
  "You can't go to your friend Emma's birthday party on Saturday. Write a message to Emma. Apologise, explain why you can't come, suggest meeting another day.",
@@ -100,18 +112,23 @@ const ENG_TASKS=[
  "Your cousin is coming to your town for a weekend. Write a message to your cousin. Suggest a place to visit, what to eat, what to wear."
 ];
 VIEWS.eng_write=function(app){
-  if(V.t==null) V.t=Math.floor(Math.random()*ENG_TASKS.length);
-  const t=ENG_TASKS[V.t];
-  app.innerHTML=`<div class="card"><h2>✉️ Writing</h2><div class="task"><b>Task:</b> ${esc(t)}<br><span class="note">Write 80–100 words.</span></div>
-   <div class="row"><button class="btn sec small" onclick="V.t=(V.t+1)%ENG_TASKS.length;render()">🎲 Drugi zadatak</button><button class="btn sec small" onclick="go('eng_phr')">💬 Fraze</button></div>
-   ${timerHTML(20)}
+  const A=engLv()==='A', TT=A?ENG_TASKS_A:ENG_TASKS, lo=A?200:80, hi=A?250:100;
+  if(V.t==null||V.t>=TT.length) V.t=Math.floor(Math.random()*TT.length);
+  const t=TT[V.t];
+  app.innerHTML=`<div class="card"><h2>✉️ Writing${A?': essay':''}</h2><div class="task"><b>Task:</b> ${esc(t)}<br><span class="note">Write ${lo}–${hi} words.${A?' Uvod, odlomak za, odlomak protiv, zaključak s tvojim mišljenjem.':''}</span></div>
+   <div class="row"><button class="btn sec small" onclick="V.t=(V.t+1)%${A?'ENG_TASKS_A':'ENG_TASKS'}.length;render()">🎲 Drugi zadatak</button>${A?'':`<button class="btn sec small" onclick="go('eng_phr')">💬 Fraze</button>`}</div>
+   ${timerHTML(A?75:20)}
    <div class="tabs"><button class="btn small ${V.mode==='photo'?'sec':''}" onclick="V.mode='type';render()">⌨️ Tipkam</button><button class="btn small ${V.mode==='photo'?'':'sec'}" onclick="V.mode='photo';render()">📷 Na papiru</button></div>
-   ${V.mode==='photo'?photoHTML('ph'):`<textarea id="tx" style="min-height:180px" oninput="setDraft('engw',this.value);setWC('wc',this.value,80,100)">${esc(getDraft('engw'))}</textarea>${wcHTML('wc')}`}
-   <button class="btn full gold" onclick="gradeEngWrite(ENG_TASKS[V.t],'fb')">Submit</button><div id="fb"></div></div>`;
-  if(V.mode!=='photo') setWC('wc',getDraft('engw'),80,100);
+   ${V.mode==='photo'?photoHTML('ph'):`<textarea id="tx" style="min-height:180px" oninput="setDraft('engw',this.value);setWC('wc',this.value,${lo},${hi})">${esc(getDraft('engw'))}</textarea>${wcHTML('wc')}`}
+   <button class="btn full gold" onclick="gradeEngWrite(${A?'ENG_TASKS_A':'ENG_TASKS'}[V.t],'fb')">Submit</button><div id="fb"></div></div>`;
+  if(V.mode!=='photo') setWC('wc',getDraft('engw'),lo,hi);
 };
 async function gradeEngCore(task,text,images){
   const isImg=images&&images.length; if(isImg&&!(await imagesOK())) throw {code:'no_img'};
+  if(engLv()==='A') return await aiJSON(`You are an experienced examiner for the Croatian state matura in English, HIGHER level (A, B2). The task is a discursive essay of 200-250 words (both views + own opinion). Score each of 4 criteria 0-5 as in the official rubric: task completion (all parts of the task, both views and a clear opinion, relevant ideas), coherence and cohesion (paragraphs, logical order, linking devices), vocabulary (range and accuracy), grammar (range and accuracy). Word-count penalties on the total: 170-199 words -1, 140-169 -2, 110-139 -3, 70-109 -4, under 70 words total 0.
+TASK: ${task}
+${isImg?'The essay is handwritten on the attached image(s): transcribe it first and count words.':'ESSAY: +text+'}
+Return ONLY JSON, feedback in Croatian, friendly ('ti'): {${isImg?'"transcript":"",':''}"word_count":0,"task":0-5,"coherence":0-5,"vocabulary":0-5,"grammar":0-5,"penalty":0,"feedback":"2-3 sentences","better":"an improved version of her essay (200-250 words)","corrections":[{"original":"","fixed":"","why":"in Croatian"}]}`,isImg?{images}:{});
   return await aiJSON(`You are an experienced examiner for the Croatian state matura in English, BASIC level (B). The writing task is a message of 80-100 words answering three content points. Score it 0-10 using these criteria (approximate the official rubric): content/task completion 0-3 (all 3 points answered and developed), organisation and coherence 0-2 (greeting, logical order, linking, closing), vocabulary 0-2, grammar and spelling 0-3. Too short/long by more than 10% or off-topic must be penalised.
 TASK: ${task}
 ${isImg?'The message is handwritten on the attached image(s): transcribe it first and count words.':'MESSAGE: """'+text+'"""'}
@@ -123,6 +140,13 @@ window.gradeEngWrite=async function(task,fbId,onScore){
   else { text=(document.getElementById('tx').value||'').trim(); if(words(text)<30){fb.innerHTML='<p class="bad">Prekratko.</p>';return;} }
   stopTimer(); fb.innerHTML=`<p><span class="spin"></span>Claude ocjenjuje…</p>`;
   try{ const r=await gradeEngCore(task,text,images); const cl=(x,m)=>Math.max(0,Math.min(m,Math.round(+x||0)));
+    if(engLv()==='A'){ const n=isImg?(+r.word_count||words(r.transcript)):words(text); const pen=n<70?99:n<110?4:n<140?3:n<170?2:n<200?1:0;
+      const raw=cl(r.task,5)+cl(r.coherence,5)+cl(r.vocabulary,5)+cl(r.grammar,5); const tot=Math.max(0,pen===99?0:raw-pen);
+      award('X:engwrite',Math.round(tot/2),'za pisanje'); addErrs(r.corrections,'engleski'); if(onScore) onScore(tot);
+      fb.innerHTML=`<div class="card mt"><p class="grade">${tot}/20</p><p class="center">${n} riječi ${n>=200&&n<=250?'✅':'⚠️ (200–250)'}${pen&&pen!==99?` · −${pen} b. za duljinu`:''}</p>
+     <div class="scores"><div>Zadatak<b>${cl(r.task,5)}/5</b></div><div>Koherencija<b>${cl(r.coherence,5)}/5</b></div><div>Vokabular<b>${cl(r.vocabulary,5)}/5</b></div><div>Gramatika<b>${cl(r.grammar,5)}/5</b></div></div>
+     <p>${esc(r.feedback)}</p>${corrHTML(r.corrections)}
+     <details><summary>Bolja verzija</summary><div class="essayview">${esc(r.better)}</div></details><p class="note">Bodovi su procjena prema kriterijima iz ispitnog kataloga NCVVO-a.</p></div>`; return; }
     const tot=cl(r.content,3)+cl(r.organisation,2)+cl(r.vocabulary,2)+cl(r.grammar,3); const n=isImg?(+r.word_count||words(r.transcript)):words(text);
     award('X:engwrite',tot,'za pisanje'); addErrs(r.corrections,'engleski'); if(onScore) onScore(tot);
     fb.innerHTML=`<div class="card mt"><p class="grade">${tot}/10</p><p class="center">${n} riječi ${n>=72&&n<=110?'✅':'⚠️ (80–100)'}</p>
@@ -172,6 +196,7 @@ function engExamHTML(ex){
 }
 let EEX=null;
 VIEWS.eng_probna=function(app){
+  if(engLv()==='A'&&!V.id){ app.innerHTML=`<div class="card"><h2>📝 Probne mature iz Engleskog (A)</h2><p>Za A razinu probne mature složene su prema pravim maturama: ulazni test, probna po ponavljanjima i nova probna svaki put.</p><button class="btn full gold" onclick="go('mature')">Otvori mature i probne mature</button></div>`; return; }
   const list=S.engExams||[];
   if(V.id){ EEX=list.find(e=>e.id===V.id)||null; if(EEX){ if(!EEX.key) engExamHTML(EEX); return engExamView(app);} }
   app.innerHTML=`<div class="card"><h2>🖨️ Probna matura iz Engleskog (B)</h2><p>Kao na pravoj maturi: knjižica čitanja i pisanja s uputama, 30 zadataka čitanja u 6 skupina, zadatak pisanja, 20 zadataka slušanja, listovi za odgovore i ključ. Slušanje puštaš u aplikaciji.</p>
