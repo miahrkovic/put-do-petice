@@ -114,6 +114,7 @@ VIEWS.dm_probna=function(app){ if(!DMC||!DMC.p){go('mature');return;} const p=DM
   <button class="btn full gold" onclick="dmPSubmit()">Predaj test</button><button class="btn sec full mt" onclick="go('mature')">Odustani</button>`;
   timer(p.min);
 };
+window._dmGood=(x,a)=>x.kw?kwOk(x,a):isNum(x)?numOk(x,a):a===x.a;
 window.dmPSubmit=function(){ const p=DMC.p; stopT(); const qs=p.items.filter(x=>x.q&&!x.self); const sq=p.items.filter(x=>x.self); DMC.selfMax=sq.reduce((a,x)=>a+x.self,0); DMC.sp={}; let ok=0;
   const res=qs.map(x=>{ const a=DMC.ans[x.n]; const good=x.kw?kwOk(x,a):isNum(x)?numOk(x,a):a===x.a; if(good) ok++; return {x,a,good}; });
   DMC.ok=ok; DMC.nq=qs.length; const pct=Math.round(ok/qs.length*100); try{ wSave(p.id,res); }catch(e){} const r=st()[p.id]||{n:0,best:0}; r.n++; r.best=Math.max(r.best,pct); r.last=pct; st()[p.id]=r; save();
@@ -451,4 +452,53 @@ window.sl26Check=function(){ let ok=0; KEY.forEach((a,i)=>{ const k=i+1, g=SL26[
   const p=Math.round(ok/KEY.length*100); document.getElementById('slres').innerHTML=`<div class="card"><p class="grade">${ok}/${KEY.length}</p><p>${p} %. ${p>=85?'Odlično! 🎉':p>=70?'Vrlo dobro! 💪':'Pogledaj gdje si pogriješila i poslušaj te dijelove još jednom.'}</p></div>`; };
 if(VIEWS.eng_listen){ const _l=VIEWS.eng_listen; VIEWS.eng_listen=function(app){ _l(app); app.insertAdjacentHTML('afterbegin',`<div class="card" style="border:2px solid var(--gold,#e0b04a);cursor:pointer" onclick="go('eng_sl26')"><h3>🎧 Prava matura 2026: slušanje (Engleski A)</h3><p>4 zadatka, 25 pitanja, prave snimke i provjera odgovora.</p></div>`); }; }
 if(VIEWS.eng_home){ const _eh=VIEWS.eng_home; VIEWS.eng_home=function(app){ _eh(app); if(typeof engLv==='function'&&engLv()!=='A') return; const h=app.querySelector('.card.hero'); const c=`<div class="card" style="border:2px solid var(--gold,#e0b04a);cursor:pointer" onclick="go('eng_sl26')"><h3>🎧 Slušanje s mature 2026.</h3><p class="note">Prave snimke, 25 pitanja, provjera odgovora.</p></div>`; if(h) h.insertAdjacentHTML('afterend',c); else app.insertAdjacentHTML('afterbegin',c); }; }
+})();
+
+/* ===== Rezultati probnih u PDF + Moj napredak ===== */
+(function(){
+const css=document.createElement('style');
+css.textContent='#pdfArea{display:none}@media print{body.pdfp>*:not(#pdfArea){display:none!important}body.pdfp #pdfArea{display:block!important;color:#000;background:#fff;font:12pt Calibri,Arial,sans-serif;padding:0 6mm}#pdfArea h1{font-size:18pt;margin:0 0 4mm}#pdfArea table{width:100%;border-collapse:collapse;margin:3mm 0}#pdfArea td,#pdfArea th{border:1px solid #999;padding:4px 6px;text-align:left;font-size:10.5pt}#pdfArea th{background:#eee}.pbig{font-size:22pt;font-weight:800;margin:2mm 0}}';
+document.head.appendChild(css);
+const H=()=>{ if(!S.dmHist){ S.dmHist=[]; try{ const D=window.MATURE_DATA||{}; const all=[].concat(...Object.values(D).filter(Array.isArray)); Object.entries(S.dm||{}).forEach(([id,r])=>{ if(r&&r.last!=null){ const m=all.find(x=>x&&x.id===id); const k2=String(id).replace(/^dm26_1_/,'').split('_')[0]; const W=((S.dmW||{})[k2]||[]).filter(e=>e.box===0&&e.x).map(e=>({n:'',q:String(e.x.q||'').replace(/<[^>]+>/g,'').slice(0,140),tag:e.x.tag||'',a:'—',c:e.x.ans!=null?String(e.x.ans):cTxt(e.x,e.x.a)}));
+          S.dmHist.push({id,t:(m&&m.t)||id,d:new Date().toISOString(),ok:r.last,nq:100,selfMax:0,wrong:W,old:true}); } }); }catch(e){} } return S.dmHist; };
+function cTxt(x,v){ if(v==null||v==='') return '—'; if(x&&x.o&&typeof v==='number') return 'ABCDEFGH'[v]+'. '+x.o[v]; if(x&&x.o&&/^\d+$/.test(String(v))&&x.o[+v]!=null) return 'ABCDEFGH'[+v]+'. '+x.o[+v]; return String(v); }
+function pdfPrint(html,title){ let a=document.getElementById('pdfArea'); if(!a){ a=document.createElement('div'); a.id='pdfArea'; document.body.appendChild(a); }
+  a.innerHTML=html; const t0=document.title; document.title=title; document.body.classList.add('pdfp');
+  setTimeout(()=>{ window.print(); setTimeout(()=>{ document.body.classList.remove('pdfp'); document.title=t0; },500); },100); }
+const _sub=window.dmPSubmit;
+window.dmPSubmit=function(){ H(); _sub.apply(this,arguments);
+  try{ const p=DMC.p; const qs=p.items.filter(x=>x.q&&!x.self);
+    const wrong=qs.filter(x=>!window._dmGood(x,DMC.ans[x.n])).map(x=>({n:x.n,tag:x.tag||'',a:cTxt(x,DMC.ans[x.n]),c:x.ans!=null?String(x.ans):cTxt(x,x.a)}));
+    const e={id:p.id,t:p.t||p.id,d:new Date().toISOString(),ok:DMC.ok,nq:DMC.nq,selfMax:DMC.selfMax||0,wrong};
+    H().push(e); save(); DMC.histIdx=H().length-1;
+    document.getElementById('app').insertAdjacentHTML('beforeend',`<div class="card" style="border:2px solid #e0b04a"><h3>📄 Spremi rezultat</h3><p class="note">Ako si bodovala sažetak ili esej, prvo to upiši, pa onda preuzmi PDF. U prozoru za ispis odaberi „Spremi kao PDF” (na iPhoneu: Dijeli → Spremi u Datoteke).</p><button class="btn gold full" onclick="dmPdfOne()">📄 Preuzmi ovaj rezultat (PDF)</button><button class="btn sec full mt" onclick="go('dm_napredak')">📈 Moj napredak</button></div>`);
+  }catch(err){ console.log(err); } };
+const _ds=window.dmSubmit;
+window.dmSubmit=function(){ H(); _ds.apply(this,arguments);
+  try{ const d=DMC.d; const ks=Object.keys(d.mc); let ok=0; const wrong=[]; ks.forEach(n=>{ if(DMC.mc[n]===d.mc[n]) ok++; else wrong.push({n,tag:'',a:DMC.mc[n]||'—',c:d.mc[n]}); });
+    const opMax=d.open.reduce((a,o)=>a+o[1],0), opPts=Object.values(DMC.op).reduce((a,b)=>a+b,0), fr=parseInt(DMC.free)||0;
+    H().push({id:d.id,t:d.t||d.n,d:new Date().toISOString(),ok:ok+opPts+fr,nq:ks.length+opMax,selfMax:0,wrong}); save(); DMC.histIdx=H().length-1; DMC.sp={};
+    document.getElementById('app').insertAdjacentHTML('beforeend',`<div class="card" style="border:2px solid #e0b04a"><h3>📄 Spremi rezultat</h3><p class="note">U prozoru za ispis odaberi „Spremi kao PDF” (na iPhoneu: Dijeli → Spremi u Datoteke).</p><button class="btn gold full" onclick="dmPdfOne()">📄 Preuzmi ovaj rezultat (PDF)</button><button class="btn sec full mt" onclick="go('dm_napredak')">📈 Moj napredak</button></div>`);
+  }catch(err){ console.log(err); } };
+function selfPts(){ return Object.values(DMC.sp||{}).reduce((a,v)=>a+(+v||0),0); }
+window.dmPdfOne=function(ix){ const fromList=ix!=null; const e=H()[fromList?ix:DMC.histIdx]; if(!e) return; if(!fromList&&!e.old){ e.self=selfPts(); save(); }
+  const tot=e.nq+e.selfMax, got=e.ok+(e.self||0), pct=Math.round(got/tot*100); const oc=fromList?'':((document.getElementById('dmOcj')||{}).innerText||'');
+  const tags={}; e.wrong.forEach(w=>{ if(w.tag) tags[w.tag]=(tags[w.tag]||0)+1; });
+  pdfPrint(`<h1>${esc(e.t)}</h1><p>${esc(window.PROFILE||'')} · ${new Date(e.d).toLocaleString('hr-HR')}</p><p class="pbig">${e.old?e.ok+' %':got+' / '+tot+' bodova · '+pct+' %'}</p>${oc?`<p><b>${esc(oc.split('\n')[0])}</b></p>`:''}
+   ${e.old?'<p>Rezultat riješen prije spremanja detalja: tvoji odgovori nisu spremljeni, ali pitanja koja si pogriješila jesu.</p>':`<p>Test: ${e.ok}/${e.nq}${e.selfMax?` · sažetak/esej: ${e.self||0}/${e.selfMax}`:''}</p>`}
+   ${Object.keys(tags).length?`<h3>Teme za ponoviti</h3><p>${Object.entries(tags).sort((a,b)=>b[1]-a[1]).map(([t,n])=>`${esc(t)} (${n})`).join(' · ')}</p>`:''}
+   ${e.wrong.length?`<h3>Pogrešni odgovori (${e.wrong.length})</h3><table>${e.old?`<tr><th>Pitanje</th><th>Tema</th><th>Točno</th></tr>${e.wrong.map(w=>`<tr><td>${esc(w.q||'')}</td><td>${esc(w.tag)}</td><td>${esc(w.c)}</td></tr>`).join('')}`:`<tr><th>Zad.</th><th>Tema</th><th>Moj odgovor</th><th>Točno</th></tr>${e.wrong.map(w=>`<tr><td>${esc(String(w.n))}</td><td>${esc(w.tag)}</td><td>${esc(w.a)}</td><td>${esc(w.c)}</td></tr>`).join('')}`}</table>`:'<p>Sve točno! 🎉</p>'}
+   <p style="font-size:9pt;color:#666">Put do petice · Matura 2027.</p>`, 'Rezultat - '+e.t); };
+function pct(e){ if(e.old) return e.ok; const tot=e.nq+(e.selfMax&&e.self!=null?e.selfMax:0); return Math.round((e.ok+(e.self||0))/(tot||1)*100); }
+function rowsHtml(list,btn){ return list.map(e=>`<tr><td>${e.old?'ranije':new Date(e.d).toLocaleDateString('hr-HR')}</td><td>${esc(e.t)}</td><td>${e.old?'—':(e.ok+(e.self||0))+'/'+(e.nq+(e.self!=null?e.selfMax:0))}</td><td><b>${pct(e)} %</b></td>${btn?`<td><button class="btn small" onclick="dmPdfOne(${H().indexOf(e)})">📄</button></td>`:''}</tr>`).join(''); }
+VIEWS.dm_napredak=function(app){ const L=H().slice().reverse();
+  const by={}; H().forEach(e=>{ (by[e.t]=by[e.t]||[]).push(pct(e)); });
+  app.innerHTML=`<div class="card hero"><h2>📈 Moj napredak</h2><p>Svaka riješena probna i matura sprema se ovdje.</p></div>`+
+   (L.length?`<div class="card"><h3>Po testu</h3>${Object.entries(by).map(([t,a])=>`<p><b>${esc(t)}</b><br>${a.map(x=>x+' %').join(' → ')}${a.length>1?` ${a[a.length-1]>=a[0]?'📈':'📉'}`:''}</p>`).join('')}</div>
+   <div class="card"><h3>Svi rezultati</h3><table style="width:100%;font-size:.9rem"><tr><th align="left">Datum</th><th align="left">Test</th><th>Bodovi</th><th>%</th><th>PDF</th></tr>${rowsHtml(L,1)}</table></div>
+   <button class="btn gold full" onclick="dmPdfAll()">📄 Preuzmi napredak (PDF)</button>`:`<div class="card"><p>Još nema rezultata. Riješi probnu maturu i rezultat će se spremiti ovdje.</p></div>`)+
+   `<button class="btn sec full mt" onclick="go('mature')">Natrag</button>`; };
+window.dmPdfAll=function(){ const L=H(); const by={}; L.forEach(e=>{ (by[e.t]=by[e.t]||[]).push(pct(e)); });
+  pdfPrint(`<h1>Moj napredak – Matura 2027.</h1><p>${esc(window.PROFILE||'')} · ${new Date().toLocaleDateString('hr-HR')}</p><h3>Po testu</h3>${Object.entries(by).map(([t,a])=>`<p><b>${esc(t)}:</b> ${a.map(x=>x+' %').join(' → ')}</p>`).join('')}<h3>Svi rezultati</h3><table><tr><th>Datum</th><th>Test</th><th>Bodovi</th><th>%</th></tr>${rowsHtml(L)}</table>`,'Moj napredak'); };
+if(VIEWS.mature){ const _m=VIEWS.mature; VIEWS.mature=function(app){ _m(app); const c=`<div class="card" style="cursor:pointer;border:2px solid #e0b04a" onclick="go('dm_napredak')"><h3>📈 Moj napredak</h3><p class="note">Svi rezultati probnih i mature, uz preuzimanje u PDF.</p></div>`; const h=app.querySelector('.card.hero'); if(h) h.insertAdjacentHTML('afterend',c); else app.insertAdjacentHTML('afterbegin',c); }; }
 })();
